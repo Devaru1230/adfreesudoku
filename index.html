@@ -286,6 +286,170 @@ canvas{width:100%;height:auto;display:block}
 .lb-table small{color:var(--muted);font-size:10px}
 #grpText{width:100%;border:1px solid var(--ink);background:var(--cellbg);color:var(--ink);border-radius:var(--radius);padding:8px;font-family:'JetBrains Mono',monospace;font-size:11px;resize:none}
 .grp-row{display:flex;gap:8px} .grp-row .btn{flex:1}
+/* =====================================================================
+   Bright frame (Dec 2026). Every shared screen (top bar, status line, pause,
+   buttons, level list, win card, tutorial, paywall, Trends) gets the same chunky,
+   glossy, rounded feel as the boards. Built only from each theme's own tokens,
+   so all seven themes keep their character.
+   ===================================================================== */
+:root{--ui-r:16px;--ui-r-lg:24px;
+  --ui-tint:color-mix(in srgb, var(--gold) 12%, var(--cellbg));
+  --ui-edge:color-mix(in srgb, var(--gold) 28%, var(--line));
+  --ui-drop:color-mix(in srgb, var(--ink) 16%, transparent);
+  --ui-hi:color-mix(in srgb, var(--gold) 70%, #fff);
+  --ui-btn:linear-gradient(180deg, color-mix(in srgb, var(--gold) 78%, #fff) 0%, var(--gold) 55%, var(--gold-deep) 100%);
+  --ui-btn-edge:color-mix(in srgb, var(--gold-deep) 80%, #000)}
+html,body{background:radial-gradient(130% 55% at 50% -8%, color-mix(in srgb, var(--gold) 16%, var(--cream)) 0%, var(--cream) 62%) var(--cream) fixed}
+
+/* top bar */
+.masthead{border-bottom:0;padding:2px 0 4px}
+.masthead h1{font-weight:800;letter-spacing:.01em;text-shadow:0 2px 0 color-mix(in srgb, var(--gold) 22%, transparent)}
+.tab{font-family:'Inter',system-ui,sans-serif;font-weight:700;font-size:11px;letter-spacing:.03em;border:0;border-radius:999px;padding:6px 10px;min-height:30px;
+  background:var(--ui-tint);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ui-edge), 0 2px 0 var(--ui-drop)}
+.tab.active{background:var(--ui-btn);color:var(--cream);box-shadow:0 2px 0 var(--ui-btn-edge), inset 0 1px 0 rgba(255,255,255,.35)}
+.tab:active{transform:translateY(1px)}
+#proChip{background:linear-gradient(180deg,#FFE27A,#FFB82E);color:#5A3A00;box-shadow:0 2px 0 #C98A00}
+.vchip{font-family:'Inter',system-ui,sans-serif;font-weight:600}
+
+/* status line: soft pills, numbers in the display face */
+.statusbar{font-family:'Inter',system-ui,sans-serif;font-size:12px;font-weight:600;gap:6px}
+.statusbar b{font-family:'Fraunces',serif;font-weight:800;font-size:14px;color:var(--ink)}
+#lvlLabel b{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--ui-btn);color:var(--cream);font-family:'Inter',system-ui,sans-serif;font-size:11px;font-weight:800;box-shadow:0 2px 0 var(--ui-btn-edge)}
+#timer{font-variant-numeric:tabular-nums}
+#pauseBtn{border:0;border-radius:999px;min-width:34px;min-height:30px;background:var(--ui-tint);box-shadow:inset 0 0 0 1px var(--ui-edge), 0 2px 0 var(--ui-drop);font-size:12px}
+
+/* pause */
+.pause-veil{border:0;border-radius:0;gap:12px;background:var(--cream)}   /* square + solid: nothing of the board shows at the corners */
+.pause-veil::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:var(--ui-r-lg);
+  background:radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--gold) 20%, var(--cellbg)) 0%, var(--cellbg) 70%);
+  box-shadow:inset 0 0 0 2px var(--ui-edge)}
+.pause-veil p{font-weight:800;font-size:28px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pause-veil p::before{content:"";display:block;width:64px;height:64px;border-radius:22px;
+  background:linear-gradient(var(--cream),var(--cream)) 24px 20px/6px 24px no-repeat, linear-gradient(var(--cream),var(--cream)) 34px 20px/6px 24px no-repeat, var(--ui-btn);box-shadow:0 4px 0 var(--ui-btn-edge), 0 10px 20px var(--ui-drop);animation:ulbob 2.2s ease-in-out infinite}
+@keyframes ulbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+
+/* buttons under the board */
+.controls{gap:8px}
+.ctrl{border:0;border-radius:var(--ui-r);padding:9px 2px 7px;gap:4px;background:var(--cellbg);
+  box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 3px 0 var(--ui-drop), 0 6px 14px color-mix(in srgb, var(--ink) 8%, transparent);transition:transform .08s ease-out}
+.ctrl svg{width:19px;height:19px;stroke:var(--gold-deep);stroke-width:2}
+.ctrl small{font-family:'Inter',system-ui,sans-serif;font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--ink)}
+.ctrl:active{transform:translateY(2px) scale(.97);box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 1px 0 var(--ui-drop)}
+.ctrl.on{background:var(--ui-tint);box-shadow:inset 0 0 0 2px var(--gold), 0 3px 0 var(--gold-deep)}
+.ctrl.dim{opacity:.4}
+
+/* pop-up cards: level list, win, name, tutorial, themes, Pro, version */
+.veil{background:color-mix(in srgb, var(--ink) 42%, transparent);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.veil.show .card{animation:ulcard .32s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes ulcard{from{transform:translateY(18px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.card{border:0;border-radius:var(--ui-r-lg);padding:24px 20px;
+  background:radial-gradient(130% 70% at 50% 0%, color-mix(in srgb, var(--gold) 16%, var(--cream)) 0%, var(--cream) 60%);
+  box-shadow:inset 0 0 0 2px var(--ui-edge), 0 18px 44px color-mix(in srgb, var(--ink) 30%, transparent)}
+.card h2{font-weight:800;font-size:24px;letter-spacing:-.01em}
+.card p{font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:13px 18px;min-height:46px;font-family:'Inter',system-ui,sans-serif;font-size:15px;font-weight:800;letter-spacing:.01em;text-transform:none;
+  background:var(--ui-btn);color:var(--cream);box-shadow:0 4px 0 var(--ui-btn-edge), 0 8px 16px var(--ui-drop), inset 0 1px 0 rgba(255,255,255,.35);transition:transform .08s ease-out}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ui-btn-edge), inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.ghost{background:var(--cellbg);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 3px 0 var(--ui-drop)}
+.btn.ghost:active{box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 1px 0 var(--ui-drop)}
+.pause-veil .btn{width:auto;min-width:210px}
+#waShare{background:linear-gradient(180deg,#4BE07F 0%,#25C25E 60%,#1A9C4A 100%);color:#fff;box-shadow:0 4px 0 #137A39, 0 8px 16px var(--ui-drop), inset 0 1px 0 rgba(255,255,255,.35)}
+#waShare::before{content:"💬 "}
+.big-score{font-weight:800;font-size:56px;line-height:1.05;color:var(--gold);text-shadow:0 3px 0 color-mix(in srgb, var(--gold-deep) 35%, transparent);animation:ulscore .6s cubic-bezier(.2,1.5,.4,1) .15s both}
+@keyframes ulscore{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+#endVeil h2::before{content:"🎉 "}
+
+/* the level list: chunky tiles, a lock pill on Pro ones */
+.lvl-list{gap:10px}
+.lvl{border:0;border-radius:var(--ui-r);padding:13px 14px;background:var(--cellbg);text-align:left;gap:10px;
+  box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 3px 0 var(--ui-drop);transition:transform .08s ease-out}
+.lvl:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 1px 0 var(--ui-drop)}
+.lvl b{font-weight:800;font-size:17px}
+.lvl small{font-family:'Inter',system-ui,sans-serif;font-size:11px;font-weight:600;text-align:right}
+.lvl:first-child{background:radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--gold) 22%, var(--cellbg)), var(--cellbg) 70%);box-shadow:inset 0 0 0 2px var(--gold), 0 3px 0 var(--gold-deep)}
+.lvl.locked{opacity:.72}
+.lvl.picked{background:var(--ui-tint);box-shadow:inset 0 0 0 2px var(--gold), 0 3px 0 var(--gold-deep)}
+.probadge{font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:9px;background:linear-gradient(180deg,#FFE27A,#FFB82E);color:#5A3A00;padding:3px 7px}
+
+/* name picker, tutorial, Pro */
+.chip{border:0;border-radius:999px;padding:9px 14px;box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 3px 0 var(--ui-drop)}
+.chip.picked{background:var(--ui-btn);color:var(--cream);box-shadow:0 3px 0 var(--ui-btn-edge)}
+.linkbtn{font-family:'Inter',system-ui,sans-serif;font-weight:700;font-size:12px;letter-spacing:0;text-transform:none}
+.name-input{border:0;border-radius:var(--ui-r);padding:13px;font-size:16px;box-shadow:inset 0 0 0 1.5px var(--ui-edge)}
+.name-input:focus{box-shadow:inset 0 0 0 2px var(--gold)}
+.tut-step{font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:11px;letter-spacing:.12em}
+.tut-icon{font-size:40px;width:84px;height:84px;margin:4px auto 10px;display:flex;align-items:center;justify-content:center;border-radius:28px;
+  background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--gold) 30%, var(--cellbg)), var(--cellbg) 75%);box-shadow:inset 0 0 0 2px var(--ui-edge), 0 4px 0 var(--ui-drop);animation:ulbob 2.4s ease-in-out infinite}
+.price{font-weight:800;font-size:40px}
+.pay-list div{padding:3px 0}
+.upd-list b{font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:11px}
+
+/* Trends */
+.tcard,.chart-card{border:0;border-radius:var(--ui-r);box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 3px 0 var(--ui-drop)}
+.tcard{background:radial-gradient(120% 120% at 0% 0%, var(--ui-tint), var(--cellbg) 70%)}
+.tcard small,.diff-table th{font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:10px}
+.tcard b{font-weight:800;font-size:26px;color:var(--gold-deep)}
+.chart-card h3{font-weight:800}
+.rank-card{border:0;border-radius:var(--ui-r-lg);background:radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--gold) 22%, var(--cellbg)) 0%, var(--cellbg) 70%);
+  box-shadow:inset 0 0 0 2px var(--ui-edge), 0 4px 0 var(--ui-drop), 0 10px 24px color-mix(in srgb, var(--ink) 10%, transparent)}
+.rank-card .rating{font-weight:800;font-size:46px;text-shadow:0 3px 0 color-mix(in srgb, var(--gold-deep) 30%, transparent)}
+.footer-note{font-family:'Inter',system-ui,sans-serif;font-size:11px;letter-spacing:0}
+
+/* toast */
+.toast{font-family:'Inter',system-ui,sans-serif;font-weight:700;font-size:13px;border-radius:999px;padding:11px 18px;
+  background:var(--ui-btn);color:var(--cream);box-shadow:0 4px 0 var(--ui-btn-edge), 0 10px 24px var(--ui-drop)}
+
+/* day streak + Brain Power */
+.ul-perks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.ul-perks i{font-style:normal;font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;
+  background:var(--ui-tint);box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 2px 0 var(--ui-drop);color:var(--ink);animation:ulperk .5s cubic-bezier(.2,1.5,.4,1) both}
+.ul-perks i:nth-child(2){animation-delay:.12s}
+@keyframes ulperk{from{opacity:0;transform:scale(.6) translateY(6px)}to{opacity:1;transform:none}}
+.ul-meters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.ul-meter{border-radius:var(--ui-r);padding:10px 8px;background:var(--cellbg);box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 3px 0 var(--ui-drop)}
+.ul-meter small{display:block;font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ul-meter b{display:block;font-family:'Fraunces',serif;font-weight:800;font-size:26px;color:var(--gold-deep);margin:2px 0}
+.ul-meter span{display:block;font-size:11px;line-height:1.3;color:var(--muted)}
+.chart-card .note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+@media (prefers-reduced-motion: reduce){.veil.show .card,.big-score,.pause-veil p::before,.tut-icon,.ul-perks i{animation:none}}
+@media (max-width:390px){ .tab{padding:6px 8px} }
+/* status line stays on one row on small phones */
+.statusbar{font-size:11px;gap:4px}
+.statusbar b{font-size:13px}
+.statusbar > span{white-space:nowrap}
+.statusbar > span:last-child{flex:none}
+#lvlLabel b{white-space:nowrap;padding:4px 8px;font-size:10px}
+@media (max-width:390px){ .statusbar{font-size:10.5px}  }
+
+/* Sudoku-specific: the board, number pad, helper bar and training screen in the same bright style */
+.pause-veil{z-index:30}
+.board{border:0;border-radius:var(--ui-r);overflow:hidden;box-shadow:0 0 0 2.5px var(--ink), 0 4px 0 2.5px var(--ui-drop), 0 12px 26px color-mix(in srgb, var(--ink) 12%, transparent)}
+.cell.sel{box-shadow:inset 0 0 0 2.5px var(--gold)}
+.cell.user{font-weight:700}
+.controls{grid-template-columns:repeat(6,1fr);gap:6px}
+.ctrl{padding:8px 1px 6px}
+.ctrl small{font-size:10px;letter-spacing:0;text-transform:none;white-space:nowrap}
+.ctrl svg{width:18px;height:18px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pad{gap:5px}
+.num{border:0;border-radius:14px;padding:8px 0 5px;background:var(--cellbg);
+  box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 3px 0 var(--ui-drop);transition:transform .08s ease-out}
+.num b{font-weight:800;font-size:20px;color:var(--gold-deep)}
+.num small{font-family:'Inter',system-ui,sans-serif;font-weight:700;font-size:9px}
+.num:active{transform:translateY(2px);background:var(--ui-tint);box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 1px 0 var(--ui-drop)}
+.num.locked{background:var(--ui-btn);box-shadow:0 3px 0 var(--ui-btn-edge)}
+.num.locked b,.num.locked small{color:var(--cream)}
+.lvl:first-child{background:var(--cellbg);box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 3px 0 var(--ui-drop)}
+#dailyBtn{background:radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--gold) 22%, var(--cellbg)), var(--cellbg) 70%);box-shadow:inset 0 0 0 2px var(--gold), 0 3px 0 var(--gold-deep)}
+.theme-row.picked{background:var(--ui-tint);box-shadow:inset 0 0 0 2px var(--gold), 0 3px 0 var(--gold-deep)}
+.auto-bar{border-radius:var(--ui-r-lg);background:var(--ui-btn);color:var(--cream);box-shadow:0 4px 0 var(--ui-btn-edge), 0 12px 26px var(--ui-drop);padding:10px 12px 10px 16px}
+.auto-bar .go{border:0;border-radius:999px;background:var(--cream);color:var(--gold-deep);font-family:'Inter',system-ui,sans-serif;font-weight:800;font-size:12px;letter-spacing:0;text-transform:none;padding:9px 14px;box-shadow:0 2px 0 var(--ui-btn-edge)}
+.praise{font-family:'Inter',system-ui,sans-serif;font-weight:800;border:0;background:var(--ui-btn);color:var(--cream);box-shadow:0 3px 0 var(--ui-btn-edge), 0 6px 14px var(--ui-drop)}
+.rank-card .tier{font-family:'Inter',system-ui,sans-serif;font-weight:800}
+.lb-table td{font-family:'Inter',system-ui,sans-serif}
+.tr-head{border-bottom:0}
+.tr-head button,.tr-lesson,.tr-coach,.tr-legend div,.tr-pad button{border:0;border-radius:var(--ui-r);box-shadow:inset 0 0 0 1.5px var(--ui-edge), 0 3px 0 var(--ui-drop)}
+.tr-lesson:active,.tr-pad button:active{transform:translateY(2px)}
+#grpText{border:0;border-radius:var(--ui-r);box-shadow:inset 0 0 0 1.5px var(--ui-edge)}
 </style>
 </head>
 <body>
@@ -431,7 +595,7 @@ canvas{width:100%;height:auto;display:block}
       <div><span>✓</span>Unlimited undo</div>
       <div><span>✓</span>Full trends, charts &amp; level breakdown</div>
     </div>
-    <div class="price">₹99<small>one-time · includes every future update</small></div>
+    <div class="price">₹199<small>one-time · includes every future update</small></div>
     <button class="btn" id="proBuy">Unlock Pro</button>
     <div class="rating-note" id="webNote" style="display:none">Pro unlocks are handled by Google Play, so they're available in the Android app.</div>
     <button class="btn ghost" id="proRestore">Restore purchase</button>
@@ -445,7 +609,7 @@ canvas{width:100%;height:auto;display:block}
     <h2>Sudoku <span id="verLabel"></span></h2>
     <p>Ad-free, offline, private. Share the file with anyone.</p>
     <div class="upd-list" id="verNotes"></div>
-    <button class="btn" id="verGoPro">Unlock Pro — ₹99</button>
+    <button class="btn" id="verGoPro">Unlock Pro — ₹199</button>
     <button class="btn ghost" id="verShare">Send this version on WhatsApp</button>
     <button class="btn ghost" id="verReset">Reset scores &amp; start clean</button>
     <button class="btn ghost" id="verClose">Close</button>
@@ -811,8 +975,9 @@ const Billing = {
 };
 
 /* ---------- version ---------- */
-const APP_VERSION="2.8";
+const APP_VERSION="2.9";
 const CHANGELOG=[
+  ["2.9","A brighter new look. New: a day streak (days in a row you finish a game, in any of our games) and Brain Power, which shows how your play is improving compared with your own past games."],
   ["2.8","An optional global leaderboard: tap Join in Trends to see where you stand worldwide. Nothing is sent until you join, and Leave deletes your entry."],
   ["2.7","Your group: every shared result now carries a code. Paste friends' messages in Trends to rank your group and see who solved today's Daily fastest. Nothing is sent anywhere."],
   ["2.6","Learn the moves: lessons that shade the rows, columns and boxes behind each answer, from sure shots to calculated guesses. The first four lessons are free."],
@@ -1394,8 +1559,8 @@ function shareLine(won){
   const head = S.daily ? "⭐ Sudoku Daily #"+S.daily : "🧩 Sudoku · "+DIFFS[S.diff].name;
   const who = profile ? profile.name : "Player";
   return won
-    ? head+" — "+who+"\nSolved in "+fmt(S.sec)+" · "+S.mistakes+" mistake"+(S.mistakes===1?"":"s")+" · Score "+S.score+"\nBeat that 😎"+grpFoot()
-    : head+" — "+who+"\nThree strikes at "+fmt(S.sec)+" · Score "+S.score+"\nThis one bites."+grpFoot();
+    ? head+" — "+who+"\nSolved in "+fmt(S.sec)+" · "+S.mistakes+" mistake"+(S.mistakes===1?"":"s")+" · Score "+S.score+(S.streakNow>=2?" · 🔥 "+S.streakNow+"-day streak":"")+"\nBeat that 😎"+grpFoot()
+    : head+" — "+who+"\nThree strikes at "+fmt(S.sec)+" · Score "+S.score+(S.streakNow>=2?" · 🔥 "+S.streakNow+"-day streak":"")+"\nThis one bites."+grpFoot();
 }
 $("waShare").addEventListener("click",()=>{
   if(!S) return;
@@ -1421,7 +1586,7 @@ function win(){
   $("endScore").textContent=S.score;
   $("endDetail").innerHTML =
     D.name+" · "+fmt(S.sec)+" · "+S.mistakes+" mistake"+(S.mistakes===1?"":"s")+"<br>"+
-    "Time bonus +"+timeBonus+(cleanBonus?" · Flawless +"+cleanBonus:"")+earnedNote;
+    "Time bonus +"+timeBonus+(cleanBonus?" · Flawless +"+cleanBonus:"")+earnedNote+progressPerks();
   S.shareTxt=shareLine(true);
   setTimeout(()=>$("endVeil").classList.add("show"), 1200);
   render();
@@ -1431,7 +1596,7 @@ function lose(){
   saveRecord(false);
   $("endTitle").textContent="Three mistakes";
   $("endScore").textContent=S.score;
-  $("endDetail").textContent=(S.daily?"Daily #"+S.daily:DIFFS[S.diff].name)+" · "+fmt(S.sec)+" · that puzzle is closed. Start a new one.";
+  $("endDetail").innerHTML=(S.daily?"Daily #"+S.daily:DIFFS[S.diff].name)+" · "+fmt(S.sec)+" · that puzzle is closed. Start a new one."+progressPerks();
   S.shareTxt=shareLine(false);
   $("endVeil").classList.add("show");
   render();
@@ -1491,6 +1656,45 @@ async function renderLeaderboard(){
   };
 }
 
+/* ---------- day streak + Brain Power (same rules as the other Undercurrent Labs games; worked out on this device only) ----------
+   Day streak: days in a row with a finished game in ANY of our games (shared key ul_days, also read by the hub).
+   Playing today or yesterday keeps it alive; a broken streak is never mentioned, it simply starts again.
+   Brain Power: recent games against this player's own usual score on the same level, weighted by level. */
+const dayOf=t=>{ const d=new Date(t); return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000); };
+function playDays(){ return store.get("ul_days",[]); }
+function addPlayDays(list){ const set=new Set(playDays()); for(const d of list) set.add(d); store.set("ul_days",[...set].sort((a,b)=>a-b).slice(-800)); }
+function dayStreak(){
+  const set=new Set(playDays()), today=dayOf(Date.now());
+  let d=set.has(today)?today:today-1, n=0; while(set.has(d)){ n++; d--; }
+  let best=0,run=0,prev=null; for(const x of [...set].sort((a,b)=>a-b)){ run=(prev!==null&&x===prev+1)?run+1:1; best=Math.max(best,run); prev=x; }
+  return {now:n,best,today:set.has(today)};
+}
+function brainPower(recs){
+  if(recs.length<3) return null;
+  const by={}, med={}; for(const r of recs) (by[r.d]=by[r.d]||[]).push(r.sc);
+  for(const k in by){ const a=by[k].filter(v=>v>0).sort((x,y)=>x-y); med[k]=a.length?a[Math.floor((a.length-1)/2)]:0; }
+  const p=recs.map(r=>(1+0.4*r.d)*(r.w?1:0.5)*(med[r.d]>0?Math.min(1.5,Math.max(0.6,r.sc/med[r.d])):1));
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length, value=Math.round(300*mean(p.slice(-10)));
+  let growth=null; if(p.length>=6){ const k=Math.min(10,Math.floor(p.length/2)); growth=Math.round(100*(mean(p.slice(-k))/mean(p.slice(0,k))-1)); }
+  const hist=[]; for(let i=3;i<=p.length;i++) hist.push(Math.round(300*mean(p.slice(Math.max(0,i-10),i))));
+  return {value,growth,hist};
+}
+addPlayDays(store.get("sdk_records",[]).map(r=>dayOf(r.t)));   // games finished before streaks existed count too
+/* called once per finished game (Zen too, for the streak): returns the little badges for the end card */
+function progressPerks(){
+  const recs=store.get("sdk_records",[]);
+  const firstToday=!playDays().includes(dayOf(Date.now()));
+  addPlayDays([dayOf(Date.now())]);
+  const st=dayStreak(), out=[];
+  if(firstToday) out.push(st.now>=2?"🔥 "+st.now+"-day streak":"🔥 Streak started");
+  const last=recs.length?recs[recs.length-1]:null, fresh=last && Date.now()-last.t<5000 && !S.zen;
+  if(fresh){ const bp=brainPower(recs), before=brainPower(recs.slice(0,-1));
+    if(bp && before && bp.value>before.value) out.push("🧠 Brain Power "+bp.value+" ▲"+(bp.value-before.value));
+    else if(bp && !before) out.push("🧠 Brain Power "+bp.value); }
+  S.streakNow=st.now;
+  return out.length?'<span class="ul-perks">'+out.map(x=>"<i>"+x+"</i>").join("")+'</span>':"";
+}
+
 /* ---------- records & trends ---------- */
 function saveRecord(won){
   const recs=store.get("sdk_records",[]);
@@ -1506,12 +1710,17 @@ function renderTrends(){
   const {rating,provisional}=playerRating(recs);
   const pname=profile?profile.name:"Player";
   const tier=rating?tierOf(rating):"Unranked";
+  const st=dayStreak(), bp=brainPower(recs);
+  const growth=bp&&bp.growth!==null?(bp.growth>0?"▲ "+bp.growth+"% since you started":"holding steady"):"grows as you play";
+  const meters='<div class="ul-meters"><div class="ul-meter" id="ulStreak"><small>Day streak</small><b>🔥 '+st.now+'</b><span>'+(st.now?(st.today?"played today":"last played yesterday"):"finish a game to start one")+' · best '+st.best+'</span></div>'+
+    '<div class="ul-meter" id="ulBrain"><small>Brain Power</small><b>🧠 '+(bp?bp.value:"—")+'</b><span>'+(bp?growth:"finish 3 games to see it")+'</span></div></div>';
   const rankCard=
     '<div class="rank-card">'+
       '<div class="pname">'+pname+'</div>'+
       '<div class="tier">'+tier+(provisional&&rating?' · provisional':'')+'</div>'+
       '<div class="rating">'+(rating||'—')+'</div>'+
       '<div class="sub">Rating = complexity × time × accuracy, best 5 solves</div>'+
+      meters+
       '<button class="btn" id="shareRank">Share my rank</button>'+
       (lbOn() && lbJoined()
         ? '<div class="rating-note">You are on the global leaderboard: your player name, rating, games, wins and best score are sent to it. <a href="#" id="lbLeave">Leave</a></div>'
@@ -1554,6 +1763,7 @@ function renderTrends(){
     (isPro()
       ? '<div class="chart-card"><h3>Score trend — last 20 games</h3><canvas id="chScore" width="640" height="220"></canvas></div>'+
         '<div class="chart-card"><h3>Solve time trend (wins)</h3><canvas id="chTime" width="640" height="220"></canvas></div>'+
+        (bp&&bp.hist.length>1?'<div class="chart-card"><h3>Brain Power over time</h3><canvas id="chBrain" width="640" height="220"></canvas><div class="note">Worked out from your own results: harder levels and beating your usual score raise it. A fun measure of your play, not a medical test.</div></div>':'')+
         '<div class="chart-card"><h3>By level</h3><table class="diff-table"><tr><th>Level</th><th>Games</th><th>Best</th><th>Avg</th><th>Solved</th></tr>'+rows+'</table></div>'
       : '<div class="chart-card"><h3>Trends &amp; charts</h3><div class="lb-status">Score and solve-time charts, plus your per-level breakdown, are part of Pro.</div><button class="btn" id="trendPro" style="width:100%">See Pro</button></div>');
   body.innerHTML = rankCard + body.innerHTML;
@@ -1564,6 +1774,7 @@ function renderTrends(){
   drawLine($("chScore"), recs.slice(-20).map(r=>r.sc), recs.slice(-20).map(r=>r.w), v=>v);
   const winRecs=recs.filter(r=>r.w).slice(-20);
   drawLine($("chTime"), winRecs.map(r=>r.sec), winRecs.map(()=>1), fmtAxisTime, true);
+  if($("chBrain")){ const h=bp.hist.slice(-30); drawLine($("chBrain"), h, h.map(()=>1), v=>v); }
 }
 function wireShare(recs,rating,tier){
   const j=$("lbJoin"); if(j) j.onclick=()=>{ if(!confirm("Join the global leaderboard?\n\nYour player name, rating, games, wins and best score will be sent to the leaderboard. Nothing else is sent. You can leave at any time.")) return; store.set("sdk_lb_join",true); pushStats(); renderTrends(); };
