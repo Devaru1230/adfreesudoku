@@ -956,7 +956,7 @@ function confetti(){
 }
 
 /* ---------- entitlement (Pro) ---------- */
-let PRO = store.get("sdk_pro", false);
+let PRO = store.get("sdk_pro", false) || store.get("ul_pro", false);
 const FAMILY_KEY = "fam-7333fcce";
 (function familyUnlock(){
   try{
@@ -976,7 +976,7 @@ function applyPro(){
   const chip=$("proChip"); if(chip) chip.style.display = isPro() ? "" : "none";
 }
 function grantPro(){
-  PRO=true; store.set("sdk_pro", true);
+  PRO=true; store.set("sdk_pro", true); store.set("ul_pro", true);
   if(store.get("sdk_hints",3) < 10) { hints = Math.max(hints,10); store.set("sdk_hints",hints); updateHintBtn(); }
   applyPro(); buildThemeList && buildThemeList();
   $("proVeil").classList.remove("show");
@@ -1005,6 +1005,12 @@ $("proRestore").addEventListener("click",async()=>{
 /* ---------- native bridges (Capacitor plugins fill these in the APK) ---------- */
 function isNativeApp(){
   return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+/* the Aliven Android app provides a native "PlayBilling" plugin; wrap it in the same shape */
+if(!window.PlayBilling && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PlayBilling){
+  const P = window.Capacitor.Plugins.PlayBilling;
+  window.PlayBilling = { purchase: async sku => (await P.purchase({sku})).ok === true,
+                         restore: async () => (await P.restore()).ok === true };
 }
 const Billing = {
   async purchase(sku){
@@ -2302,6 +2308,8 @@ $("grpCancel").addEventListener("click",()=>$("grpVeil").classList.remove("show"
 /* ---------- boot ---------- */
 $("footNote").textContent="v"+APP_VERSION+" · No ads, ever. No tracking. Your stats stay on this device.";
 applyPro();
+if(!PRO && window.PlayBilling && window.PlayBilling.restore)   // reinstall or new phone: bring Pro back
+  window.PlayBilling.restore().then(ok=>{ if(ok && !PRO) grantPro(); }).catch(()=>{});
 applyTheme(store.get("sdk_theme2","clear"));
 versionCheck();
 updateHintBtn();
