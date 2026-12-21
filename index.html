@@ -499,11 +499,23 @@ html,body{background:radial-gradient(130% 55% at 50% -8%, color-mix(in srgb, var
 .lv-learn{--lv-a:#FFD86A;--lv-b:#E8A21A;--lv-e:#A36A00}
 #lvlList .lvl:first-child{background:var(--cellbg)}
 #lvlList .lvl{color:var(--ink)}
+/* home (all games) and restart buttons */
+.home-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:12px;text-decoration:none;
+  font-size:19px;font-weight:800;color:var(--ink);background:var(--ui-tint);box-shadow:inset 0 0 0 1px var(--ui-edge), 0 2px 0 var(--ui-drop);touch-action:manipulation}
+.home-btn:active{transform:translateY(2px)}
+body.has-home .masthead{gap:6px}
+body.has-home .masthead h1{flex:1 1 auto;min-width:0;overflow:hidden}
+#quickRestart{border:0;border-radius:999px;min-width:34px;min-height:30px;background:var(--ui-tint);box-shadow:inset 0 0 0 1px var(--ui-edge), 0 2px 0 var(--ui-drop);
+  font-size:15px;font-weight:800;color:var(--ink);cursor:pointer;padding:0 6px;line-height:1;touch-action:manipulation}
+#quickRestart:active,#pauseBtn:active{transform:translateY(2px)}
+.statusbar > span:last-child{display:inline-flex;align-items:center;gap:3px}
+@media (max-width:390px){ .home-btn{width:30px;height:30px;font-size:17px} #quickRestart,#pauseBtn{min-width:28px;padding:0 3px} }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="masthead">
+    <a class="home-btn" id="homeBtn" href="../games/" aria-label="All games" title="All games" style="display:none">⌂</a>
     <h1>SUDO<span>KU</span></h1>
     <div class="tabs">
       <button class="tab active" id="tabPlay">Play</button>
@@ -521,7 +533,7 @@ html,body{background:radial-gradient(130% 55% at 50% -8%, color-mix(in srgb, var
       <span id="lvlLabel"><b>Medium</b></span>
       <span class="mistakes" id="mistakes">Mistakes<span class="pip"></span><span class="pip"></span><span class="pip"></span></span>
       <span>Score <b id="score">0</b></span>
-      <span><b id="timer">00:00</b> <button id="pauseBtn">⏸</button></span>
+      <span><b id="timer">00:00</b> <button id="quickRestart" aria-label="Restart this puzzle" title="Restart this puzzle">↻</button> <button id="pauseBtn" aria-label="Pause" title="Pause">⏸</button></span>
     </div>
 
     <div class="board-wrap">
@@ -1904,6 +1916,16 @@ function restartPuzzle(){
   showToast("Same puzzle, fresh start.");
 }
 $("restartBtn").addEventListener("click", restartPuzzle);
+$("quickRestart").addEventListener("click", restartPuzzle);
+/* a way home to the list of all games: in the Aliven app, and on the website next to the games hub */
+(function homeLink(){
+  let href = null;
+  if(isNativeApp()) href = "../games/index.html";
+  else if(/\.github\.io$/.test(location.hostname)) href = "../games/";
+  const h = $("homeBtn"); if(!href || !h) return;
+  h.href = href + location.search; h.style.display = ""; document.body.classList.add("has-home");
+  h.addEventListener("click", ()=>{ try{ saveGame(); }catch(e){} });
+})();
 $("pauseRestart").addEventListener("pointerdown", e=>{ e.preventDefault(); buzz(BZ.tap); restartPuzzle(); });
 
 function showLevelPicker(){
