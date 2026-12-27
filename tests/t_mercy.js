@@ -10,7 +10,7 @@ const F='file://'+path.resolve(__dirname,'../index.html');
     await ctx.route('**', r=>{ const u=r.request().url(); if(!u.startsWith('file:')&&!u.startsWith('data:')){ext.push(u);return r.abort();} r.continue(); });
     await ctx.addInitScript(()=>{ if(sessionStorage.getItem("s")) return; sessionStorage.setItem("s","1");
       localStorage.setItem("sdk_profile",JSON.stringify({name:"Blue Tokai",created:1})); localStorage.setItem("sdk_tut_done","true");
-      localStorage.setItem("sdk_seen_version",JSON.stringify("3.0")); localStorage.setItem("sdk_pro","true"); });
+      localStorage.setItem("sdk_seen_version",JSON.stringify("3.1")); localStorage.setItem("sdk_pro","true"); });
     const p = await ctx.newPage(); p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept());
     await p.goto(F); await p.waitForTimeout(500);
     await p.evaluate(()=>document.querySelectorAll('.veil.show').forEach(v=>v.classList.remove('show')));

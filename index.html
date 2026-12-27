@@ -511,6 +511,13 @@ body.has-home .masthead h1{flex:1 1 auto;min-width:0;overflow:hidden}
 #quickRestart:active,#pauseBtn:active{transform:translateY(2px)}
 .statusbar > span:last-child{display:inline-flex;align-items:center;gap:3px}
 @media (max-width:390px){ .home-btn{width:30px;height:30px;font-size:17px} #quickRestart,#pauseBtn{min-width:28px;padding:0 3px} }
+#verVeil .upd-list{max-height:30vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#verVeil .card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto}
+/* Pro code box (version card) */
+.code-link{display:block;margin:2px auto 6px;background:none;border:none;color:var(--muted);font:600 13px 'Inter',system-ui,sans-serif;text-decoration:underline;cursor:pointer;min-height:40px;padding:0 12px}
+.code-row{display:flex;gap:8px;margin:4px 0 8px}
+.code-row input{flex:1;min-width:0;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:600 15px 'JetBrains Mono',monospace;letter-spacing:.06em;background:var(--cellbg,#fff);color:var(--ink)}
+.code-row .btn{width:auto;margin:0;padding:0 16px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -672,6 +679,8 @@ body.has-home .masthead h1{flex:1 1 auto;min-width:0;overflow:hidden}
     <p>Ad-free, offline, private. Share the file with anyone.</p>
     <div class="upd-list" id="verNotes"></div>
     <button class="btn" id="verGoPro">Unlock Pro — ₹199</button>
+    <button class="code-link" id="verCodeLink">Have a Pro code?</button>
+    <div class="code-row" id="verCodeRow" style="display:none"><input id="verCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Type your code" aria-label="Pro code"><button class="btn" id="verCodeGo">Use code</button></div>
     <button class="btn ghost" id="verShare">Send this version on WhatsApp</button>
     <button class="btn ghost" id="verReset">Reset scores &amp; start clean</button>
     <button class="btn ghost" id="verClose">Close</button>
@@ -986,6 +995,17 @@ const FAMILY_KEY = "fam-7333fcce";
     }
   }catch(e){}
 })();
+const FAMILY_HASH = "fc0b91ea84d8294bbaacbaf19726c66b726bd75bb28d8acf3cd7e9646d3e2efc";
+function ulHash(s){const K=[],H=[1779033703,-1150833019,1013904242,-1521486534,1359893119,-1694144372,528734635,1541459225];
+for(let n=2,c=0;c<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d===0){p=0;break}if(p)K[c++]=(Math.pow(n,1/3)%1)*4294967296|0}
+const b=unescape(encodeURIComponent(s)),l=b.length,w=[];for(let i=0;i<l;i++)w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);
+w[l>>2]|=0x80<<(24-(l%4)*8);w[((l+8>>6)+1)*16-1]=l*8;
+for(let j=0;j<w.length;j+=16){const W=[],a=H.slice();for(let i=0;i<64;i++){if(i<16)W[i]=w[j+i]|0;else{const x=W[i-15],y=W[i-2];
+W[i]=(((x>>>7|x<<25)^(x>>>18|x<<14)^x>>>3)+W[i-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^y>>>10)+W[i-16])|0}
+const e=a[4],t1=a[7]+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+((e&a[5])^(~e&a[6]))+K[i]+W[i],o=a[0],
+t2=((o>>>2|o<<30)^(o>>>13|o<<19)^(o>>>22|o<<10))+((o&a[1])^(o&a[2])^(a[1]&a[2]));a.pop();a.unshift((t1+t2)|0);a[4]=(a[4]+t1)|0}
+for(let i=0;i<8;i++)H[i]=(H[i]+a[i])|0}return H.map(h=>(h>>>0).toString(16).padStart(8,"0")).join("")}
+const REVIEW_HASH = "2db3fc0245d05e926bc3c1b2322cd59dd592d811a77a1a1c94de9ad838442ef7";
 function isPro(){ return !!PRO; }
 function applyPro(){
   document.body.classList.toggle("pro", isPro());
@@ -1048,8 +1068,9 @@ const Billing = {
 };
 
 /* ---------- version ---------- */
-const APP_VERSION="3.0";
+const APP_VERSION="3.1";
 const CHANGELOG=[
+  ["3.1","Have a Pro code? You can now type a Pro code on the version card."],
   ["3.0","Fill notes now fills every empty square with the right notes (Undo brings your old ones back). A third mistake no longer ends everything: keep playing with no limit, or restart the same puzzle. Plus a home button to all our games and a restart button next to pause."],
   ["2.9","A brighter new look. New: a day streak (days in a row you finish a game, in any of our games) and Brain Power, which shows how your play is improving compared with your own past games."],
   ["2.8","An optional global leaderboard: tap Join in Trends to see where you stand worldwide. Nothing is sent until you join, and Leave deletes your entry."],
@@ -1068,7 +1089,7 @@ const CHANGELOG=[
 ];
 function openVersion(){
   $("verLabel").textContent="v"+APP_VERSION+(isPro()?" Pro":"");
-  $("verGoPro").style.display=isPro()?"none":"";
+  $("verGoPro").style.display=isPro()?"none":""; $("verCodeLink").style.display=isPro()?"none":""; $("verCodeRow").style.display="none";
   $("verNotes").innerHTML=CHANGELOG.map(c=>"<b>v"+c[0]+"</b>"+c[1]).join("");
   if(S && !S.over){ S.paused=true; $("pauseVeil").classList.add("show"); }
   $("verVeil").classList.add("show");
@@ -1078,6 +1099,12 @@ $("verChip").addEventListener("click",openVersion);
 $("proChip").addEventListener("click",()=>showToast("Pro is active on this device. Thank you."));
 $("verClose").addEventListener("click",()=>$("verVeil").classList.remove("show"));
 $("verGoPro").addEventListener("click",()=>{ $("verVeil").classList.remove("show"); showPaywall(); });
+$("verCodeLink").addEventListener("click",()=>{ $("verCodeRow").style.display=""; $("verCodeLink").style.display="none"; $("verCode").focus(); });
+function useProCode(){ const raw=$("verCode").value.trim();
+  if(raw && (ulHash(raw.toUpperCase())===REVIEW_HASH || raw===FAMILY_KEY)){ $("verCode").value=""; $("verVeil").classList.remove("show"); grantPro(); }
+  else { showToast("That code doesn't match. Check it and try again."); try{ navigator.vibrate && navigator.vibrate(30); }catch(e){} } }
+$("verCodeGo").addEventListener("click",useProCode);
+$("verCode").addEventListener("keydown",e=>{ if(e.key==="Enter") useProCode(); });
 $("verShare").addEventListener("click",()=>{
   const txt="🧩 Sudoku v"+APP_VERSION+" — ad-free, offline, free.\nDelete any older copy first, then open this file.\n(Scores from older versions may be inflated — the app will offer a clean reset.)";
   window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
