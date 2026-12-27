@@ -358,6 +358,7 @@ html,body{background:radial-gradient(130% 55% at 50% -8%, color-mix(in srgb, var
 .big-score{font-weight:800;font-size:56px;line-height:1.05;color:var(--gold);text-shadow:0 3px 0 color-mix(in srgb, var(--gold-deep) 35%, transparent);animation:ulscore .6s cubic-bezier(.2,1.5,.4,1) .15s both}
 @keyframes ulscore{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 #endVeil h2::before{content:"🎉 "}
+#endVeil.lost h2::before{content:"🌱 "}
 
 /* the level list: chunky tiles, a lock pill on Pro ones */
 .lvl-list{gap:10px}
@@ -586,7 +587,7 @@ body.has-home .masthead h1{flex:1 1 auto;min-width:0;overflow:hidden}
 <div class="veil" id="lvlVeil">
   <div class="card">
     <h2>New game</h2>
-    <p>Pick a level. Three mistakes ends the game.</p>
+    <p>Pick a level. Three mistakes and the puzzle stops scoring, but you can always finish it.</p>
     <div class="lvl-list" id="lvlList">
       <button class="lvl lv-restart" id="restartBtn" style="display:none"><span class="lv-ic">↻</span><span class="lv-tx"><b>Restart this puzzle</b><small>same grid, fresh start</small></span><span class="lv-go">›</span></button>
       <button class="lvl lv-daily" id="dailyBtn"><span class="lv-ic">⭐</span><span class="lv-tx"><b>Daily #<span id="dailyNumLbl"></span></b><small id="dailyState"></small></span><span class="lv-go">›</span></button>
@@ -625,7 +626,7 @@ body.has-home .masthead h1{flex:1 1 auto;min-width:0;overflow:hidden}
 </div>
 
 <div class="auto-bar" id="apBar">
-  <span>Auto-pencil unlocked — fill candidate notes in every empty cell?</span>
+  <span>Auto-pencil unlocked — fill the right notes in every empty square?</span>
   <button class="go" id="apGo">Fill notes</button>
   <button class="dismiss" id="apDismiss">✕</button>
 </div>
@@ -705,6 +706,8 @@ body.has-home .masthead h1{flex:1 1 auto;min-width:0;overflow:hidden}
     <h2 id="endTitle">Solved</h2>
     <div class="big-score" id="endScore">0</div>
     <p id="endDetail"></p>
+    <button class="btn" id="endKeep" style="display:none">Keep playing</button>
+    <button class="btn ghost" id="endRestart" style="display:none">Restart this puzzle</button>
     <button class="btn" id="waShare">Share on WhatsApp</button>
     <button class="btn ghost" id="endNew">New game</button>
     <button class="btn ghost" id="endClose">View the board</button>
@@ -890,13 +893,16 @@ function noteless(){
 }
 function autoPencilFill(){
   const b=cleanBoardNow();
-  let n=0;
-  for(const i of noteless()){
-    for(const d of candidates(b,i)) S.notes[i].add(d);
-    n++;
-  }
+  const empty=[]; for(let i=0;i<81;i++) if(!b[i]) empty.push(i);
+  if(!empty.length) return;
+  // one undo puts every old note back
+  const f=empty[0];
+  S.undo.push({i:f, v:S.grid[f], w:S.wrong[f], n:new Set(S.notes[f]), sc:S.score, pd:S.paid[f], tr:new Set(S.tried[f]),
+    peerNotes: S.notes.map((n,k)=>[k,new Set(n)])});
+  if(S.undo.length>200) S.undo.shift();
+  for(const i of empty) S.notes[i]=new Set(candidates(b,i));
   render(); saveGame();
-  showToast("Pencil notes filled for "+n+" cell"+(n===1?"":"s")+". Your own notes were left untouched.");
+  showToast("Notes filled in all "+empty.length+" empty squares. Undo brings back your old notes.");
 }
 function apUnlocked(){
   const correct=S.grid.filter((v,k)=>v===S.solution[k] && !S.wrong[k]).length;
@@ -1042,8 +1048,9 @@ const Billing = {
 };
 
 /* ---------- version ---------- */
-const APP_VERSION="2.9";
+const APP_VERSION="3.0";
 const CHANGELOG=[
+  ["3.0","Fill notes now fills every empty square with the right notes (Undo brings your old ones back). A third mistake no longer ends everything: keep playing with no limit, or restart the same puzzle. Plus a home button to all our games and a restart button next to pause."],
   ["2.9","A brighter new look. New: a day streak (days in a row you finish a game, in any of our games) and Brain Power, which shows how your play is improving compared with your own past games."],
   ["2.8","An optional global leaderboard: tap Join in Trends to see where you stand worldwide. Nothing is sent until you join, and Leave deletes your entry."],
   ["2.7","Your group: every shared result now carries a code. Paste friends' messages in Trends to rank your group and see who solved today's Daily fastest. Nothing is sent anywhere."],
@@ -1114,7 +1121,7 @@ const TUT=[
   {icon:"🧩", title:"The goal", body:"Fill the grid so every row, every column and every 3×3 box contains 1 to 9 exactly once. Tap a cell, then tap a number below to place it."},
   {icon:"✏️", title:"Pencil", body:"Not sure yet? Turn Pencil on and tap numbers to jot small candidate notes in a cell. Tap again to remove. Turn Pencil off to place real answers."},
   {icon:"⚡", title:"Lightning", body:"Turn Lightning on, tap a number once to lock it, then just tap cells to place it everywhere. When all nine are placed it jumps to the next number automatically."},
-  {icon:"🔴", title:"Three mistakes only", body:"A wrong entry turns red and lights one of the three dots at the top. Tap the red cell again with the same number to wipe it clean — no extra penalty. The third mistake ends the game."},
+  {icon:"🔴", title:"Three mistakes to score", body:"A wrong entry turns red and lights one of the three dots at the top. Tap the red cell again with the same number to wipe it clean — no extra penalty. After a third mistake the puzzle stops scoring, but you can keep playing or start it again."},
   {icon:"⭐", title:"Daily Challenge", body:"One shared puzzle every day — identical for every player on this app. Solve it, hit Share on WhatsApp, and settle who owns the day."},
   {icon:"💡", title:"Hints", body:"Stuck? A hint fills the selected cell with the right number (or a random one if nothing is selected). You start with 3 — and earn one more for every 5 puzzles you solve."},
   {icon:"↻", title:"Start over", body:"Made a mess of it? Pause, or tap New game, and choose Restart this puzzle — the same grid starts fresh with the score, mistakes and timer back to zero."},
@@ -1522,8 +1529,8 @@ function input(d){
     updateMistakes();
     buzz(BZ.err);
     if(!S.zen){
-      if(S.mistakes===1) showToast("Careful — 2 mistakes left. A third ends the game.");
-      else if(S.mistakes===2) showToast("Last chance — one more mistake ends the game.");
+      if(S.mistakes===1) showToast("Careful — after 3 mistakes this puzzle stops scoring.");
+      else if(S.mistakes===2) showToast("One more mistake and this puzzle won't score. You can still finish it.");
       if(S.mistakes>=3) return lose();
     }
   }
@@ -1634,6 +1641,7 @@ $("waShare").addEventListener("click",()=>{
   window.open("https://wa.me/?text="+encodeURIComponent(S.shareTxt||shareLine(S.over)), "_blank");
 });
 function win(){
+  hideLossButtons();
   S.over=true; clearInterval(timerId); store.set("sdk_save",null); hideAutoBar(); releaseWake();
   buzz(BZ.win);
   confetti();
@@ -1663,12 +1671,31 @@ function lose(){
   saveRecord(false);
   $("endTitle").textContent="Three mistakes";
   $("endScore").textContent=S.score;
-  $("endDetail").innerHTML=(S.daily?"Daily #"+S.daily:DIFFS[S.diff].name)+" · "+fmt(S.sec)+" · that puzzle is closed. Start a new one."+progressPerks();
+  $("endDetail").innerHTML=(S.daily?"Daily #"+S.daily:DIFFS[S.diff].name)+" · "+fmt(S.sec)+" · this one won't score, but you can finish it with no limit, or start it again."+progressPerks();
   S.shareTxt=shareLine(false);
+  $("endKeep").style.display=""; $("endRestart").style.display=""; $("endVeil").classList.add("lost");
   $("endVeil").classList.add("show");
   render();
 }
 $("endNew").addEventListener("click",()=>{ $("endVeil").classList.remove("show"); showLevelPicker(); });
+function hideLossButtons(){ $("endKeep").style.display="none"; $("endRestart").style.display="none"; $("endVeil").classList.remove("lost"); }
+/* after a third mistake: carry on in Zen (no limit, no score), keeping every square and note */
+$("endKeep").addEventListener("click",()=>{
+  $("endVeil").classList.remove("show"); hideLossButtons();
+  S.over=false; S.zen=true;
+  $("lvlLabel").innerHTML="<b>🧘 Zen</b>";
+  $("mistakes").style.visibility="hidden"; $("timer").style.visibility="hidden";
+  clearInterval(timerId);
+  timerId=setInterval(()=>{ if(!S.paused && !S.over){ S.sec++; tickLabel(); if(S.sec%5===0) saveGame(); } },1000);
+  keepAwake(); render(); saveGame();
+  showToast("Keep going — no mistake limit now.");
+});
+$("endRestart").addEventListener("click",()=>{
+  $("endVeil").classList.remove("show"); hideLossButtons();
+  const src={puzzle:S.src.puzzle.slice(), solution:S.src.solution.slice()};
+  newGame(S.diff, src, S.daily, S.zen); saveGame();
+  showToast("Same puzzle, fresh start.");
+});
 $("endClose").addEventListener("click",()=>$("endVeil").classList.remove("show"));
 
 

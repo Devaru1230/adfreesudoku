@@ -9,7 +9,7 @@ const F='file://'+path.resolve(__dirname,'../index.html');
     const ctx = await b.newContext({viewport:vp||{width:412,height:860}, offline:true});
     await ctx.route('**', r=>{ const u=r.request().url(); if(!u.startsWith('file:')&&!u.startsWith('data:')){ext.push(u);return r.abort();} r.continue(); });
     await ctx.addInitScript(seed=>{ if(sessionStorage.getItem("s")) return; sessionStorage.setItem("s","1");
-      localStorage.setItem("sdk_profile",JSON.stringify({name:"Blue Tokai",created:1})); localStorage.setItem("sdk_tut_done","true"); localStorage.setItem("sdk_seen_version",JSON.stringify("2.9"));
+      localStorage.setItem("sdk_profile",JSON.stringify({name:"Blue Tokai",created:1})); localStorage.setItem("sdk_tut_done","true"); localStorage.setItem("sdk_seen_version",JSON.stringify("3.0"));
       const d=new Date(), T=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
       if(seed.days) localStorage.setItem("ul_days", JSON.stringify(seed.days.map(x=>T+x)));
       if(seed.recs) localStorage.setItem("sdk_records", JSON.stringify(seed.recs));
@@ -27,7 +27,7 @@ const F='file://'+path.resolve(__dirname,'../index.html');
   { const {ctx,p} = await phone();
     const t = await p.evaluate(()=>document.querySelector('#proVeil .price').textContent+" | "+document.getElementById('verGoPro').textContent);
     ok("Pro price is ₹199 on the paywall and the version card", (t.match(/₹199/g)||[]).length===2 && !/₹99\D/.test(t.replace(/₹199/g,"")), t);
-    ok("version is 2.9 with a changelog line", await p.evaluate(()=>APP_VERSION==="2.9" && /Brain Power/.test(CHANGELOG[0][1])));
+    ok("version is 3.0, and the changelog keeps the Brain Power line", await p.evaluate(()=>APP_VERSION==="3.0" && CHANGELOG.some(c=>/Brain Power/.test(c[1]))));
     await ctx.close(); }
 
   // ---- winning: first game of the day ----
